@@ -1,0 +1,65 @@
+{
+  "name": "evaluation-system",
+  "version": "2.1.0",
+  "description": "A comprehensive employee evaluation system with multi-language support",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000 -o",
+    "build": "echo 'No build process required for static HTML'",
+    "test": "echo 'No tests specified'",
+    "lint": "echo 'No linting configured'",
+    "preview": "open versions/v21/index.html"
+  },
+  "keywords": [
+    "evaluation",
+    "performance",
+    "employee",
+    "assessment",
+    "HR",
+    "multilingual",
+    "japanese",
+    "french",
+    "english"
+  ],
+  "author": {
+    "name": "Claude Code",
+    "email": "noreply@anthropic.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/your-username/evaluation-system",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/evaluation-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/evaluation-system/issues"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "files": [
+    "languages/",
+    "versions/",
+    "data/",
+    "docs/",
+    "README.md"
+  ],
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "config": {
+    "port": 8000,
+    "host": "localhost"
+  }
+}

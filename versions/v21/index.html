@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数値評価システム（バージョン21）</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f7fafc;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            padding: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #2d3748;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .form-section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 16px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #2d3748;
+            box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.1);
+            background: white;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .evaluation-section {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .evaluation-section:hover {
+            border-color: #2d3748;
+            box-shadow: 0 8px 25px rgba(45, 55, 72, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .sub-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sub-item {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .sub-item:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .sub-item-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .score-selector {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            align-items: center;
+            height: 40px;
+        }
+
+        .score-btn {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #cbd5e0;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            color: #4a5568;
+        }
+
+        .score-btn:hover {
+            transform: scale(1.1);
+            border-color: #2d3748;
+            box-shadow: 0 3px 8px rgba(45, 55, 72, 0.2);
+        }
+
+        .score-btn.selected {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            border-color: #2d3748;
+            transform: scale(1.05);
+        }
+
+        .average-score {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            margin: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(45, 55, 72, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 55, 72, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(56, 161, 105, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(56, 161, 105, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(229, 62, 62, 0.4);
+        }
+
+        .chart-container {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 2px solid #e2e8f0;
+        }
+
+        .chart-wrapper {
+            width: 480px;
+            height: 480px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 2px solid #e2e8f0;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(237, 137, 54, 0.3);
+        }
+
+        .file-label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(237, 137, 54, 0.4);
+        }
+
+        /* PDF用のスタイル */
+        .pdf-content {
+            background: white;
+            padding: 20px;
+            font-family: 'Arial', sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #2d3748;
+            padding-bottom: 10px;
+        }
+
+        .pdf-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .pdf-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            font-size: 11px;
+        }
+
+        .pdf-evaluation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .pdf-item {
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #f7fafc;
+        }
+
+        .pdf-item-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .pdf-sub-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 10px;
+        }
+
+        .pdf-chart {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .sub-items {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .pdf-evaluation-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>数値評価システム（バージョン21）</h1>
+            <p>農業・水利事業評価ツール</p>
+        </div>
+
+        <div class="content">
+            <!-- 基本情報 -->
+            <div class="form-section">
+                <h2>📋 基本情報</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">評価表タイトル</label>
+                        <input type="text" id="title" placeholder="評価表のタイトルを入力" value="">
+                    </div>
+                    <div class="form-group">
+                        <label for="author">作成者</label>
+                        <input type="text" id="author" placeholder="作成者名を入力">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="datetime">作成時間</label>
+                        <input type="datetime-local" id="datetime" readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="comment">コメント（250文字以内）</label>
+                    <textarea id="comment" rows="4" maxlength="250" placeholder="評価に関するコメントを入力"></textarea>
+                    <small id="charCount">0/250文字</small>
+                </div>
+            </div>
+
+            <!-- 評価項目 -->
+            <div class="form-section">
+                <h2>📊 評価項目</h2>
+                <div id="evaluationItems"></div>
+            </div>
+
+            <!-- レーダーチャート -->
+            <div class="chart-container">
+                <h2 style="text-align: center; margin-bottom: 15px; color: #333;">📈 評価結果</h2>
+                <div class="chart-wrapper">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- アクション -->
+            <div class="actions">
+                <button class="btn btn-success" onclick="downloadJSON()">📥 JSON保存</button>
+                <button class="btn btn-success" onclick="downloadCSV()">📊 CSV保存</button>
+                <button class="btn btn-danger" onclick="downloadPDF()">📄 PDF保存</button>
+                <label for="jsonFile" class="file-label">📤 JSON読込</label>
+                <input type="file" id="jsonFile" class="file-input" accept=".json" onchange="loadJSON(event)">
+                <button class="btn btn-primary" onclick="resetAll()">🔄 リセット</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let evaluationData = {
+            title: '',
+            author: '',
+            datetime: '',
+            comment: '',
+            items: [
+                {
+                    name: "1. 水資源・水利システム分野",
+                    subItems: [
+                        {name: "1.1 水源の安定性 - 年間を通じた水量確保の安定度", score: 0},
+                        {name: "1.2 取水施設の機能性 - ポンプ場、堰、水門等の稼働状況", score: 0},
+                        {name: "1.3 配水網の整備度 - 幹線・支線水路の建設・維持状況", score: 0},
+                        {name: "1.4 水質の適正性 - 灌漑用水としての水質基準への適合度", score: 0},
+                        {name: "1.5 水利用効率 - 水田への実際の配水効率と損失率", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "2. 技術・工学分野",
+                    subItems: [
+                        {name: "2.1 設計の適正性 - 地形・気候条件に適した技術設計", score: 0},
+                        {name: "2.2 建設品質 - 構造物の施工品質と耐久性", score: 0},
+                        {name: "2.3 維持管理技術 - 現地での修繕・保守技術レベル", score: 0},
+                        {name: "2.4 技術移転度 - 現地技術者への技術習得状況", score: 0},
+                        {name: "2.5 革新技術導入 - 効率的な灌漑技術の活用度", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "3. 経済・財務分野",
+                    subItems: [
+                        {name: "3.1 事業採算性 - 投資回収と経済的便益の見通し", score: 0},
+                        {name: "3.2 建設コスト管理 - 予算に対する実際の建設費用", score: 0},
+                        {name: "3.3 運営費用の持続性 - 維持管理費の確保と負担能力", score: 0},
+                        {name: "3.4 農家の経済効果 - 収入向上と生活水準改善度", score: 0},
+                        {name: "3.5 地域経済への波及 - 関連産業や雇用創出効果", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "4. 社会・コミュニティ分野",
+                    subItems: [
+                        {name: "4.1 住民参加度 - 計画段階からの地域住民の関与レベル", score: 0},
+                        {name: "4.2 合意形成状況 - ステークホルダー間の協議と合意", score: 0},
+                        {name: "4.3 社会受容性 - プロジェクトに対する地域社会の支持", score: 0},
+                        {name: "4.4 コミュニティ結束力 - 住民間の協力関係と相互支援体制の形成度", score: 0},
+                        {name: "4.5 住民組織の運営力 - 水利組合等の住民組織の自立的運営能力", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "5. 環境・生態系分野",
+                    subItems: [
+                        {name: "5.1 環境影響評価 - 自然環境への負荷とその軽減策", score: 0},
+                        {name: "5.2 生物多様性保全 - 在来生物への影響と保護措置", score: 0},
+                        {name: "5.3 土壌・水質保全 - 塩害、富栄養化等の予防・対策", score: 0},
+                        {name: "5.4 気候変動適応 - 干ばつ・洪水等への対応力", score: 0},
+                        {name: "5.5 持続可能性 - 長期的な環境負荷の管理", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "6. 制度・ガバナンス分野",
+                    subItems: [
+                        {name: "6.1 法制度整備 - 水利権、土地利用等の法的枠組み", score: 0},
+                        {name: "6.2 組織運営体制 - 管理組織の設立と機能状況", score: 0},
+                        {name: "6.3 政策連携度 - 国・地方政府政策との整合性", score: 0},
+                        {name: "6.4 透明性・説明責任 - 意思決定過程の公開と住民への説明", score: 0},
+                        {name: "6.5 紛争解決機能 - 水利用をめぐる対立の調整メカニズム", score: 0}
+                    ],
+                    average: 0
+                },
+                {
+                    name: "7. 運営・維持管理分野",
+                    subItems: [
+                        {name: "7.1 管理体制の確立 - 責任体制と役割分担の明確化", score: 0},
+                        {name: "7.2 人材育成状況 - 運営スタッフの能力開発と研修", score: 0},
+                        {name: "7.3 設備保全計画 - 予防保全と更新計画の策定・実行", score: 0},
+                        {name: "7.4 財源確保機能 - 維持管理費の継続的な調達能力", score: 0},
+                        {name: "7.5 モニタリング体制 - 施設状況と効果の定期的な評価システム", score: 0}
+                    ],
+                    average: 0
+                }
+            ]
+        };
+
+        let chart = null;
+
+        // 初期化
+        function init() {
+            updateDateTime();
+            renderAllItems();
+            setupEventListeners();
+            updateChart();
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const formatted = now.toISOString().slice(0, 16);
+            document.getElementById('datetime').value = formatted;
+            evaluationData.datetime = formatted;
+        }
+
+        function setupEventListeners() {
+            document.getElementById('title').addEventListener('input', updateBasicInfo);
+            document.getElementById('author').addEventListener('input', updateBasicInfo);
+            document.getElementById('comment').addEventListener('input', updateBasicInfo);
+        }
+
+        function updateBasicInfo() {
+            evaluationData.title = document.getElementById('title').value;
+            evaluationData.author = document.getElementById('author').value;
+            evaluationData.comment = document.getElementById('comment').value;
+            
+            const charCount = document.getElementById('comment').value.length;
+            document.getElementById('charCount').textContent = `${charCount}/250文字`;
+        }
+
+        function renderAllItems() {
+            const container = document.getElementById('evaluationItems');
+            container.innerHTML = '';
+            
+            evaluationData.items.forEach((item, index) => {
+                renderEvaluationItem(index);
+            });
+        }
+
+        function renderEvaluationItem(itemIndex) {
+            const container = document.getElementById('evaluationItems');
+            const item = evaluationData.items[itemIndex];
+            
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'evaluation-section';
+            itemDiv.innerHTML = `
+                <div class="section-header">
+                    <div class="section-title">${item.name}</div>
+                </div>
+                <div class="sub-items" id="subItems-${itemIndex}">
+                    ${item.subItems.map((subItem, subIndex) => `
+                        <div class="sub-item">
+                            <div class="sub-item-name">${subItem.name}</div>
+                            <div class="score-selector">
+                                ${[0,1,2,3,4,5].map(score => `
+                                    <button class="score-btn ${subItem.score === score ? 'selected' : ''}" 
+                                            onclick="updateScore(${itemIndex}, ${subIndex}, ${score})">${score}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="average-score">合計点: ${item.average}点 (${item.subItems.length * 5}点満点)</div>
+            `;
+            
+            container.appendChild(itemDiv);
+        }
+
+        function updateScore(itemIndex, subIndex, score) {
+            evaluationData.items[itemIndex].subItems[subIndex].score = score;
+            calculateAverage(itemIndex);
+            rerenderEvaluationItem(itemIndex);
+            updateChart();
+        }
+
+        function calculateAverage(itemIndex) {
+            const item = evaluationData.items[itemIndex];
+            const sum = item.subItems.reduce((total, subItem) => total + subItem.score, 0);
+            item.average = sum;
+        }
+
+        function rerenderEvaluationItem(itemIndex) {
+            const container = document.getElementById('evaluationItems');
+            const itemDiv = container.children[itemIndex];
+            itemDiv.remove();
+            renderEvaluationItem(itemIndex);
+            container.insertBefore(container.lastChild, container.children[itemIndex]);
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+
+            const labels = evaluationData.items.map(item => item.name);
+            const data = evaluationData.items.map(item => item.average);
+
+            chart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '評価値',
+                        data: data,
+                        backgroundColor: 'rgba(45, 55, 72, 0.2)',
+                        borderColor: 'rgba(45, 55, 72, 1)',
+                        borderWidth: 4,
+                        pointBackgroundColor: 'rgba(45, 55, 72, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(45, 55, 72, 1)',
+                        pointRadius: 8,
+                        pointHoverRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
+                    layout: {
+                        padding: 10
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 25,
+                            min: 0,
+                            ticks: {
+                                stepSize: 5,
+                                color: '#4a5568',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: '#e2e8f0'
+                            },
+                            angleLines: {
+                                color: '#cbd5e0'
+                            },
+                            pointLabels: {
+                                color: '#2d3748',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function downloadJSON() {
+            updateBasicInfo();
+            const dataStr = JSON.stringify(evaluationData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${evaluationData.title || '評価データ'}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadCSV() {
+            updateBasicInfo();
+            let csv = '評価表タイトル,作成者,作成時間,コメント\n';
+            csv += `"${evaluationData.title}","${evaluationData.author}","${evaluationData.datetime}","${evaluationData.comment}"\n\n`;
+            
+            csv += '評価項目,';
+            for (let i = 0; i < 5; i++) {
+                csv += `小項目${i+1},点数${i+1},`;
+            }
+            csv += '合計点\n';
+
+            evaluationData.items.forEach(item => {
+                csv += `"${item.name}",`;
+                item.subItems.forEach(subItem => {
+                    csv += `"${subItem.name}",${subItem.score},`;
+                });
+                csv += `${item.average}\n`;
+            });
+
+            const dataBlob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${evaluationData.title || '評価データ'}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function downloadPDF() {
+            updateBasicInfo();
+            
+            try {
+                // jsPDFインスタンスを作成
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // 日本語フォント対応のためのエンコーディング設定
+                pdf.setFont('helvetica');
+                
+                // タイトル（英数字のみ使用、日本語は避ける）
+                pdf.setFontSize(18);
+                pdf.setTextColor(45, 55, 72);
+                const title = evaluationData.title ? 
+                    `Evaluation Report: ${evaluationData.title.replace(/[^\x00-\x7F]/g, "***")}` : 
+                    'Agricultural Water Management Evaluation';
+                pdf.text(title, 105, 20, { align: 'center' });
+                
+                // 基本情報
+                pdf.setFontSize(10);
+                pdf.setTextColor(0, 0, 0);
+                const author = evaluationData.author ? 
+                    evaluationData.author.replace(/[^\x00-\x7F]/g, "***") : 
+                    'Not specified';
+                const datetime = evaluationData.datetime ? 
+                    new Date(evaluationData.datetime).toLocaleString('en-US') : 
+                    'Not specified';
+                
+                pdf.text(`Author: ${author}`, 20, 35);
+                pdf.text(`Created: ${datetime}`, 20, 42);
+                
+                if (evaluationData.comment) {
+                    pdf.text('Comment:', 20, 52);
+                    const cleanComment = evaluationData.comment.replace(/[^\x00-\x7F]/g, "***");
+                    const commentLines = pdf.splitTextToSize(cleanComment, 170);
+                    pdf.text(commentLines, 20, 59);
+                }
+                
+                // 評価結果表
+                let yPosition = evaluationData.comment ? 75 : 60;
+                pdf.setFontSize(14);
+                pdf.setTextColor(45, 55, 72);
+                pdf.text('Evaluation Results', 20, yPosition);
+                yPosition += 10;
+                
+                // テーブルヘッダー
+                pdf.setFontSize(9);
+                pdf.setTextColor(0, 0, 0);
+                pdf.text('Category', 20, yPosition);
+                pdf.text('Sub1', 60, yPosition);
+                pdf.text('Sub2', 75, yPosition);
+                pdf.text('Sub3', 90, yPosition);
+                pdf.text('Sub4', 105, yPosition);
+                pdf.text('Sub5', 120, yPosition);
+                pdf.text('Total', 135, yPosition);
+                yPosition += 7;
+                
+                // 線を引く
+                pdf.line(20, yPosition - 2, 150, yPosition - 2);
+                
+                // 評価データ（英語・ローマ字表記に変換）
+                const categoryMap = {
+                    "1. 水資源・水利システム分野": "1. Water Resources",
+                    "2. 技術・工学分野": "2. Technology & Engineering", 
+                    "3. 経済・財務分野": "3. Economics & Finance",
+                    "4. 社会・コミュニティ分野": "4. Social & Community",
+                    "5. 環境・生態系分野": "5. Environment & Ecosystem",
+                    "6. 制度・ガバナンス分野": "6. Institution & Governance",
+                    "7. 運営・維持管理分野": "7. Operation & Maintenance"
+                };
+                
+                evaluationData.items.forEach((item, index) => {
+                    if (yPosition > 250) {
+                        pdf.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    pdf.setFontSize(8);
+                    // 評価項目名（英語表記）
+                    const englishName = categoryMap[item.name] || item.name;
+                    pdf.text(englishName, 20, yPosition);
+                    
+                    // 小項目の点数
+                    item.subItems.forEach((subItem, subIndex) => {
+                        pdf.text(subItem.score.toString(), 63 + (subIndex * 15), yPosition);
+                    });
+                    
+                    // 合計点
+                    pdf.text(item.average.toString(), 138, yPosition);
+                    
+                    yPosition += 7;
+                });
+                
+                // レーダーチャートをキャンバスから取得して追加
+                yPosition += 10;
+                if (yPosition > 160) {
+                    pdf.addPage();
+                    yPosition = 20;
+                }
+                
+                pdf.setFontSize(14);
+                pdf.setTextColor(45, 55, 72);
+                pdf.text('Evaluation Chart', 20, yPosition);
+                yPosition += 10;
+                
+                // チャートを画像として取得（1:1の縦横比で）
+                const canvas = document.getElementById('radarChart');
+                
+                // 一時的に正方形のキャンバスを作成
+                const tempCanvas = document.createElement('canvas');
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                // 元のキャンバスから正方形部分を抽出
+                const size = Math.min(canvas.width, canvas.height);
+                tempCanvas.width = size;
+                tempCanvas.height = size;
+                
+                // 白い背景を設定
+                tempCtx.fillStyle = 'white';
+                tempCtx.fillRect(0, 0, size, size);
+                
+                // 元のキャンバスの中央部分を正方形で切り取り
+                const xOffset = (canvas.width - size) / 2;
+                const yOffset = (canvas.height - size) / 2;
+                
+                tempCtx.drawImage(canvas, xOffset, yOffset, size, size, 0, 0, size, size);
+                
+                const chartImage = tempCanvas.toDataURL('image/png');
+                
+                // 画像をPDFに追加（正方形で表示）
+                const imgSize = 100; // 正方形のサイズ
+                pdf.addImage(chartImage, 'PNG', 20, yPosition, imgSize, imgSize);
+                
+                // 総評価スコア
+                yPosition += imgSize + 10;
+                const totalScore = evaluationData.items.reduce((sum, item) => sum + item.average, 0);
+                const maxScore = evaluationData.items.length * 5 * 5; // 7分野 × 5小項目 × 5点満点
+                pdf.setFontSize(12);
+                pdf.setTextColor(45, 55, 72);
+                pdf.text(`Overall Score: ${totalScore} / ${maxScore}`, 20, yPosition);
+                
+                // ファイル名生成（英数字のみ）
+                const timestamp = new Date().toISOString().slice(0, 10);
+                const cleanTitle = evaluationData.title ? 
+                    evaluationData.title.replace(/[^\w\s-]/g, '').replace(/\s+/g, '_') : 
+                    'Evaluation_Report';
+                const filename = `${cleanTitle}_${timestamp}.pdf`;
+                
+                // PDF保存
+                pdf.save(filename);
+                
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                alert('PDF生成中にエラーが発生しました。ブラウザを更新してもう一度お試しください。');
+            }
+        }
+
+        function loadJSON(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        evaluationData = data;
+                        
+                        // フォームに反映
+                        document.getElementById('title').value = data.title || '';
+                        document.getElementById('author').value = data.author || '';
+                        document.getElementById('datetime').value = data.datetime || '';
+                        document.getElementById('comment').value = data.comment || '';
+                        updateBasicInfo();
+                        
+                        // 評価項目を再描画
+                        renderAllItems();
+                        updateChart();
+                        alert('データが正常に読み込まれました。');
+                    } catch (error) {
+                        alert('JSONファイルの形式が正しくありません。');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function resetAll() {
+            if (confirm('すべてのデータをリセットしますか？')) {
+                // スコアのみリセット、項目名は保持
+                evaluationData.items.forEach(item => {
+                    item.subItems.forEach(subItem => {
+                        subItem.score = 0;
+                    });
+                    item.average = 0;
+                });
+                
+                document.getElementById('title').value = '';
+                document.getElementById('author').value = '';
+                document.getElementById('comment').value = '';
+                document.getElementById('charCount').textContent = '0/250文字';
+                
+                updateDateTime();
+                evaluationData.title = '';
+                evaluationData.author = '';
+                evaluationData.comment = '';
+                
+                renderAllItems();
+                updateChart();
+            }
+        }
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>

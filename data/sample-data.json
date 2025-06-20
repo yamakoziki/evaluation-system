@@ -1,0 +1,218 @@
+{
+  "sampleEvaluations": [
+    {
+      "id": "eval_001",
+      "evaluatee": "John Smith",
+      "employeeId": "EMP001",
+      "evaluator": "Sarah Johnson",
+      "evaluatorEmail": "sarah.johnson@company.com",
+      "department": "Engineering",
+      "reviewPeriod": "Q4 2024",
+      "evaluationDate": "2024-12-15",
+      "overallRating": "exceeds",
+      "scores": {
+        "performance": 92,
+        "teamwork": 88,
+        "leadership": 85,
+        "innovation": 90,
+        "communication": 87,
+        "reliability": 95,
+        "adaptability": 89,
+        "technical": 93
+      },
+      "feedback": {
+        "strengths": "Excellent technical skills, strong problem-solving abilities, and great mentorship of junior developers.",
+        "improvements": "Could improve presentation skills and take more initiative in cross-team collaborations.",
+        "goals": "Lead a major product feature development, complete advanced architecture training, mentor 2 junior developers.",
+        "development": "Enroll in leadership development program, attend technical conferences, shadow senior architect."
+      }
+    },
+    {
+      "id": "eval_002", 
+      "evaluatee": "Maria Garcia",
+      "employeeId": "EMP002",
+      "evaluator": "David Chen",
+      "evaluatorEmail": "david.chen@company.com",
+      "department": "Marketing",
+      "reviewPeriod": "Q4 2024",
+      "evaluationDate": "2024-12-10",
+      "overallRating": "meets",
+      "scores": {
+        "performance": 78,
+        "teamwork": 82,
+        "leadership": 75,
+        "innovation": 80,
+        "communication": 85,
+        "reliability": 83,
+        "adaptability": 77,
+        "technical": 79
+      },
+      "feedback": {
+        "strengths": "Creative campaign ideas, strong analytical skills, excellent client relationship management.",
+        "improvements": "Time management during peak periods, delegation skills, strategic planning.",
+        "goals": "Increase campaign ROI by 15%, complete project management certification, lead a cross-functional initiative.",
+        "development": "Project management training, time management workshop, strategic marketing course."
+      }
+    },
+    {
+      "id": "eval_003",
+      "evaluatee": "Robert Wilson", 
+      "employeeId": "EMP003",
+      "evaluator": "Jennifer Lee",
+      "evaluatorEmail": "jennifer.lee@company.com",
+      "department": "Sales",
+      "reviewPeriod": "Q4 2024",
+      "evaluationDate": "2024-12-08",
+      "overallRating": "exceeds",
+      "scores": {
+        "performance": 95,
+        "teamwork": 91,
+        "leadership": 88,
+        "innovation": 86,
+        "communication": 94,
+        "reliability": 92,
+        "adaptability": 90,
+        "technical": 84
+      },
+      "feedback": {
+        "strengths": "Exceptional sales performance, strong client relationships, excellent team collaboration and coaching.",
+        "improvements": "Technology adoption, data analysis skills, long-term strategic thinking.",
+        "goals": "Achieve 120% of sales target, mentor 3 new sales reps, implement new CRM processes.",
+        "development": "Advanced CRM training, data analytics course, sales leadership program."
+      }
+    }
+  ],
+  "departments": [
+    "Sales",
+    "Marketing", 
+    "Engineering",
+    "Product",
+    "Design",
+    "Human Resources",
+    "Finance",
+    "Customer Success",
+    "Operations",
+    "Legal",
+    "Other"
+  ],
+  "reviewPeriods": [
+    "Q1 2024",
+    "Q2 2024", 
+    "Q3 2024",
+    "Q4 2024",
+    "Annual 2024",
+    "Mid-year 2024"
+  ],
+  "overallRatings": [
+    {
+      "value": "exceeds",
+      "label": "Exceeds Expectations",
+      "description": "Performance consistently exceeds job requirements and expectations"
+    },
+    {
+      "value": "meets", 
+      "label": "Meets Expectations",
+      "description": "Performance meets job requirements and expectations"
+    },
+    {
+      "value": "below",
+      "label": "Below Expectations", 
+      "description": "Performance does not consistently meet job requirements and expectations"
+    }
+  ],
+  "evaluationCriteria": [
+    {
+      "id": "performance",
+      "name": "Job Performance & Results",
+      "description": "Quality and achievement of work objectives",
+      "weight": 1.0,
+      "icon": "🎯"
+    },
+    {
+      "id": "teamwork",
+      "name": "Teamwork & Collaboration", 
+      "description": "Ability to work effectively with others",
+      "weight": 1.0,
+      "icon": "🤝"
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership & Initiative",
+      "description": "Demonstrates leadership qualities and takes initiative", 
+      "weight": 1.0,
+      "icon": "👑"
+    },
+    {
+      "id": "innovation",
+      "name": "Innovation & Creativity",
+      "description": "Brings new ideas and creative solutions",
+      "weight": 1.0,
+      "icon": "💡"
+    },
+    {
+      "id": "communication",
+      "name": "Communication Skills",
+      "description": "Effective verbal and written communication",
+      "weight": 1.0,
+      "icon": "💬"
+    },
+    {
+      "id": "reliability", 
+      "name": "Reliability & Accountability",
+      "description": "Dependable and takes responsibility",
+      "weight": 1.0,
+      "icon": "✅"
+    },
+    {
+      "id": "adaptability",
+      "name": "Adaptability & Learning",
+      "description": "Adapts to change and learns new skills",
+      "weight": 1.0,
+      "icon": "🔄"
+    },
+    {
+      "id": "technical",
+      "name": "Technical/Professional Skills",
+      "description": "Job-specific technical competencies", 
+      "weight": 1.0,
+      "icon": "⚙️"
+    }
+  ],
+  "performanceLevels": [
+    {
+      "name": "Outstanding",
+      "minScore": 90,
+      "maxScore": 100,
+      "color": "#28a745",
+      "description": "Exceptional performance across all areas"
+    },
+    {
+      "name": "Excellent", 
+      "minScore": 80,
+      "maxScore": 89,
+      "color": "#17a2b8",
+      "description": "Strong performance with minor areas for improvement"
+    },
+    {
+      "name": "Good",
+      "minScore": 70,
+      "maxScore": 79, 
+      "color": "#ffc107",
+      "description": "Solid performance meeting most expectations"
+    },
+    {
+      "name": "Needs Improvement",
+      "minScore": 60,
+      "maxScore": 69,
+      "color": "#fd7e14",
+      "description": "Performance below expectations requiring attention"
+    },
+    {
+      "name": "Unsatisfactory",
+      "minScore": 0,
+      "maxScore": 59,
+      "color": "#dc3545", 
+      "description": "Significant performance issues requiring immediate action"
+    }
+  ]
+}
