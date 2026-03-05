@@ -264,10 +264,8 @@
 
         .chart-wrapper {
             width: 100%;
-            height: 450px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            max-width: 480px;
+            margin: 0 auto;
         }
 
         .actions {
@@ -490,7 +488,7 @@
 
         let chart = null;
 
-        // 初期化
+        // Initialisation
         function init() {
             updateDateTime();
             renderAllItems();
@@ -609,7 +607,8 @@
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: false,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
                     scales: {
                         r: {
                             beginAtZero: true,
@@ -661,9 +660,10 @@
 
         function downloadCSV() {
             updateBasicInfo();
+            const esc = s => String(s).replace(/"/g, '""');
             let csv = 'Titre du Formulaire d\'Évaluation,Créateur,Heure de Création,Commentaire\n';
-            csv += `"${evaluationData.title}","${evaluationData.author}","${evaluationData.datetime}","${evaluationData.comment}"\n\n`;
-            
+            csv += `"${esc(evaluationData.title)}","${esc(evaluationData.author)}","${evaluationData.datetime}","${esc(evaluationData.comment)}"\n\n`;
+
             csv += 'Élément d\'Évaluation,';
             for (let i = 0; i < 5; i++) {
                 csv += `Sous-élément${i+1},Points${i+1},`;
@@ -671,9 +671,9 @@
             csv += 'Score Total\n';
 
             evaluationData.items.forEach(item => {
-                csv += `"${item.name}",`;
+                csv += `"${esc(item.name)}",`;
                 item.subItems.forEach(subItem => {
-                    csv += `"${subItem.name}",${subItem.score},`;
+                    csv += `"${esc(subItem.name)}",${subItem.score},`;
                 });
                 csv += `${item.average}\n`;
             });
@@ -691,14 +691,14 @@
             updateBasicInfo();
             
             try {
-                // jsPDFインスタンスを作成
+                // Créer une instance jsPDF
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF('p', 'mm', 'a4');
-                
-                // フォント設定
+
+                // Configuration de la police
                 pdf.setFont('helvetica');
-                
-                // タイトル（英数字のみ使用、フランス語特殊文字は避ける）
+
+                // Titre (ASCII uniquement, éviter les caractères spéciaux)
                 pdf.setFontSize(18);
                 pdf.setTextColor(45, 55, 72);
                 const title = evaluationData.title ? 
@@ -706,7 +706,7 @@
                     'Evaluation Agricole et Gestion de l\'Eau';
                 pdf.text(title, 105, 20, { align: 'center' });
                 
-                // 基本情報
+                // Informations de base
                 pdf.setFontSize(10);
                 pdf.setTextColor(0, 0, 0);
                 const author = evaluationData.author ? 
@@ -726,14 +726,14 @@
                     pdf.text(commentLines, 20, 59);
                 }
                 
-                // 評価結果表
+                // Tableau des résultats
                 let yPosition = evaluationData.comment ? 75 : 60;
                 pdf.setFontSize(14);
                 pdf.setTextColor(45, 55, 72);
                 pdf.text('Resultats d\'Evaluation', 20, yPosition);
                 yPosition += 10;
                 
-                // テーブルヘッダー
+                // En-tête du tableau
                 pdf.setFontSize(9);
                 pdf.setTextColor(0, 0, 0);
                 pdf.text('Categorie', 20, yPosition);
@@ -745,10 +745,10 @@
                 pdf.text('Total', 135, yPosition);
                 yPosition += 7;
                 
-                // 線を引く
+                // Tracer une ligne de séparation
                 pdf.line(20, yPosition - 2, 150, yPosition - 2);
-                
-                // 評価データ（英語・フランス語表記に変換）
+
+                // Données d'évaluation (conversion en anglais)
                 const categoryMap = {
                     "1. Ressources en Eau et Systèmes Hydrauliques": "1. Water Resources",
                     "2. Technologie et Ingénierie": "2. Technology & Engineering",
@@ -766,22 +766,22 @@
                     }
                     
                     pdf.setFontSize(8);
-                    // 評価項目名（英語表記）
+                    // Nom de catégorie (en anglais)
                     const englishName = categoryMap[item.name] || item.name;
                     pdf.text(englishName, 20, yPosition);
-                    
-                    // 小項目の点数
+
+                    // Points des sous-éléments
                     item.subItems.forEach((subItem, subIndex) => {
                         pdf.text(subItem.score.toString(), 63 + (subIndex * 15), yPosition);
                     });
-                    
-                    // 合計点
+
+                    // Score total
                     pdf.text(item.average.toString(), 138, yPosition);
                     
                     yPosition += 7;
                 });
                 
-                // レーダーチャートをキャンバスから取得して追加
+                // Récupérer et ajouter le graphique radar depuis le canevas
                 yPosition += 10;
                 if (yPosition > 160) {
                     pdf.addPage();
@@ -793,50 +793,50 @@
                 pdf.text('Graphique d\'Evaluation', 20, yPosition);
                 yPosition += 10;
                 
-                // チャートを画像として取得（1:1の縦横比で）
+                // Récupérer le graphique comme image (rapport 1:1)
                 const canvas = document.getElementById('radarChart');
-                
-                // 一時的に正方形のキャンバスを作成
+
+                // Créer un canevas carré temporaire
                 const tempCanvas = document.createElement('canvas');
                 const tempCtx = tempCanvas.getContext('2d');
-                
-                // 元のキャンバスから正方形部分を抽出
+
+                // Extraire la partie carrée du canevas original
                 const size = Math.min(canvas.width, canvas.height);
                 tempCanvas.width = size;
                 tempCanvas.height = size;
-                
-                // 白い背景を設定
+
+                // Définir l'arrière-plan blanc
                 tempCtx.fillStyle = 'white';
                 tempCtx.fillRect(0, 0, size, size);
-                
-                // 元のキャンバスの中央部分を正方形で切り取り
+
+                // Découper le centre du canevas original en carré
                 const xOffset = (canvas.width - size) / 2;
                 const yOffset = (canvas.height - size) / 2;
-                
+
                 tempCtx.drawImage(canvas, xOffset, yOffset, size, size, 0, 0, size, size);
-                
+
                 const chartImage = tempCanvas.toDataURL('image/png');
-                
-                // 画像をPDFに追加（正方形で表示）
-                const imgSize = 100; // 正方形のサイズ
+
+                // Ajouter l'image au PDF (format carré)
+                const imgSize = 100; // Taille du carré en mm
                 pdf.addImage(chartImage, 'PNG', 20, yPosition, imgSize, imgSize);
-                
-                // 総評価スコア
+
+                // Score d'évaluation global
                 yPosition += imgSize + 10;
                 const totalScore = evaluationData.items.reduce((sum, item) => sum + item.average, 0);
-                const maxScore = evaluationData.items.length * 5 * 5; // 7分野 × 5小項目 × 5点満点
+                const maxScore = evaluationData.items.length * 5 * 5; // 7 domaines × 5 sous-éléments × 5 points max
                 pdf.setFontSize(12);
                 pdf.setTextColor(45, 55, 72);
                 pdf.text(`Score Global: ${totalScore} / ${maxScore}`, 20, yPosition);
                 
-                // ファイル名生成（英数字のみ）
+                // Génération du nom de fichier (alphanumériques uniquement)
                 const timestamp = new Date().toISOString().slice(0, 10);
                 const cleanTitle = evaluationData.title ? 
                     evaluationData.title.replace(/[^\w\s-]/g, '').replace(/\s+/g, '_') : 
                     'Rapport_Evaluation';
                 const filename = `${cleanTitle}_${timestamp}.pdf`;
                 
-                // PDF保存
+                // Sauvegarde du PDF
                 pdf.save(filename);
                 
             } catch (error) {
@@ -854,14 +854,14 @@
                         const data = JSON.parse(e.target.result);
                         evaluationData = data;
                         
-                        // フォームに反映
+                        // Mettre à jour le formulaire
                         document.getElementById('title').value = data.title || '';
                         document.getElementById('author').value = data.author || '';
                         document.getElementById('datetime').value = data.datetime || '';
                         document.getElementById('comment').value = data.comment || '';
                         updateBasicInfo();
-                        
-                        // 評価項目を再描画
+
+                        // Redessiner les éléments d'évaluation
                         renderAllItems();
                         updateChart();
                         alert('Les données ont été chargées avec succès.');
@@ -875,7 +875,7 @@
 
         function resetAll() {
             if (confirm('Voulez-vous réinitialiser toutes les données ?')) {
-                // スコアのみリセット、項目名は保持
+                // Réinitialiser uniquement les scores, conserver les noms des éléments
                 evaluationData.items.forEach(item => {
                     item.subItems.forEach(subItem => {
                         subItem.score = 0;
@@ -898,7 +898,7 @@
             }
         }
 
-        // 初期化実行
+        // Lancer l'initialisation
         init();
     </script>
 </body>

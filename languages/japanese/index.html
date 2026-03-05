@@ -264,10 +264,8 @@
 
         .chart-wrapper {
             width: 100%;
-            height: 450px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            max-width: 480px;
+            margin: 0 auto;
         }
 
         .actions {
@@ -609,7 +607,8 @@
                 },
                 options: {
                     responsive: true,
-                    maintainAspectRatio: false,
+                    maintainAspectRatio: true,
+                    aspectRatio: 1,
                     scales: {
                         r: {
                             beginAtZero: true,
@@ -661,9 +660,10 @@
 
         function downloadCSV() {
             updateBasicInfo();
+            const esc = s => String(s).replace(/"/g, '""');
             let csv = '評価表タイトル,作成者,作成時間,コメント\n';
-            csv += `"${evaluationData.title}","${evaluationData.author}","${evaluationData.datetime}","${evaluationData.comment}"\n\n`;
-            
+            csv += `"${esc(evaluationData.title)}","${esc(evaluationData.author)}","${evaluationData.datetime}","${esc(evaluationData.comment)}"\n\n`;
+
             csv += '評価項目,';
             for (let i = 0; i < 5; i++) {
                 csv += `小項目${i+1},点数${i+1},`;
@@ -671,9 +671,9 @@
             csv += '合計点\n';
 
             evaluationData.items.forEach(item => {
-                csv += `"${item.name}",`;
+                csv += `"${esc(item.name)}",`;
                 item.subItems.forEach(subItem => {
-                    csv += `"${subItem.name}",${subItem.score},`;
+                    csv += `"${esc(subItem.name)}",${subItem.score},`;
                 });
                 csv += `${item.average}\n`;
             });
